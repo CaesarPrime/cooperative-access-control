@@ -11,9 +11,12 @@ mkdir -p "$WORK"
 
 # 1. Generate genesis file and validator keys.
 docker rm -f besu-gen >/dev/null 2>&1 || true
-docker run --name besu-gen -v "$DIR":/cfg "$IMAGE" operator generate-blockchain-config \
-  --config-file=/cfg/qbft-config.json --to=/tmp/files --private-key-file-name=key
-docker cp besu-gen:/tmp/files "$WORK/files"
+docker run --name besu-gen -v "$DIR":/cfg --entrypoint sh "$IMAGE" -c '
+  ls -la /tmp /opt/besu
+  /opt/besu/bin/besu operator generate-blockchain-config \
+    --config-file=/cfg/qbft-config.json --to=/tmp/netfiles --private-key-file-name=key
+  ls -R /tmp/netfiles | head -n 30'
+docker cp besu-gen:/tmp/netfiles "$WORK/files"
 docker rm besu-gen >/dev/null
 sudo chmod -R a+rwX "$WORK"
 
