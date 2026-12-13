@@ -8,7 +8,10 @@
     "test": "hardhat test",
     "deploy:local": "hardhat run scripts/deploy.js --network hardhat",
     "deploy:besu": "hardhat run scripts/deploy.js --network besu",
-    "measure": "hardhat run scripts/measure.js"
+    "measure": "hardhat run scripts/measure.js",
+    "seed": "hardhat run scripts/seed-demo.js --network localhost",
+    "server": "node server/index.js",
+    "screenshots": "node scripts/screenshots.js"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",

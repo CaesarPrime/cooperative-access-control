@@ -25,7 +25,8 @@ class AuthService {
     return message;
   }
 
-  async login(address, signature) {
+  /** Consumes the challenge (single use) and checks the signature. Returns the checksummed address. */
+  _consume(address, signature) {
     const addr = ethers.getAddress(address);
     const record = this.challenges.get(addr);
     if (!record) throw new Error("No active challenge");
@@ -39,7 +40,16 @@ class AuthService {
       throw new Error("Invalid signature");
     }
     if (recovered !== addr) throw new Error("Invalid signature");
+    return addr;
+  }
 
+  /** Proves control of the wallet only (used before a member has a credential, e.g. registration). */
+  async proveWallet(address, signature) {
+    return this._consume(address, signature);
+  }
+
+  async login(address, signature) {
+    const addr = this._consume(address, signature);
     if (!(await this.credentials.verifyCredential(addr))) {
       throw new Error("Credential invalid, expired or revoked");
     }
