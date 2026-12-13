@@ -39,7 +39,7 @@ async function gasOnce() {
   await gas("registerMember", c.identity.connect(wallet).registerMember("did:coop:gas", ethers.id("gas")));
   await gas("assignRole", c.access.assignRole(wallet.address, 1));
   await gas("issueCredential", c.credentials.issueCredential(wallet.address, expiry));
-  const start = (await chainTime()) + 5;
+    const start = (await chainTime()) + 30;
   await gas("createElection", c.voting.createElection("Gas test", start, start + 3600));
   await gas("addCandidate", c.voting.addCandidate(0, "A"));
   await gas("createMeeting", c.attendance.createMeeting("Gas meeting", start, start + 3600));
@@ -73,7 +73,7 @@ async function runLoad(n) {
     await (await c.access.assignRole(w.address, 1)).wait();
     await (await c.credentials.issueCredential(w.address, expiry)).wait();
   }
-  const start = (await chainTime()) + 5;
+    const start = (await chainTime()) + 30;
   await (await c.voting.createElection("Load test", start, start + 7200)).wait();
   await (await c.voting.addCandidate(0, "A")).wait();
   await (await c.voting.addCandidate(0, "B")).wait();
