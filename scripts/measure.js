@@ -47,7 +47,7 @@ async function gasOnce() {
   await gas("castVote", c.voting.connect(wallet).castVote(0, 0));
   await gas("markAttendance", c.attendance.connect(wallet).markAttendance(0));
   await gas("revokeCredential", c.credentials.revokeCredential(0));
-  await c.audit.authorise(exec.address);
+  await (await c.audit.authorise(exec.address)).wait();
   await gas("logAction", c.audit.logAction(exec.address, "GAS_TEST", 0));
   return g;
 }
