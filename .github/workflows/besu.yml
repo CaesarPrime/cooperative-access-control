@@ -1,0 +1,30 @@
+name: Besu measurements
+on:
+  workflow_dispatch:
+jobs:
+  besu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx hardhat compile
+      - name: Start four-validator QBFT network
+        run: bash network/start-besu.sh
+      - name: Run tests against Besu
+        env:
+          DEPLOYER_PRIVATE_KEY: "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
+          BESU_RPC_URL: http://127.0.0.1:8545
+        run: npx hardhat run scripts/measure.js --network besu
+      - name: Collect logs
+        if: always()
+        run: |
+          mkdir -p results
+          for i in 1 2 3 4; do docker logs besu$i > results/besu$i.log 2>&1 || true; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: besu-results
+          path: results/
