@@ -147,6 +147,11 @@ async function main() {
   for (const n of USER_COUNTS) {
     console.log(`Running load test with ${n} users...`);
     load.push(await runLoad(n));
+    fs.mkdirSync(path.join(__dirname, "..", "results"), { recursive: true });
+    fs.writeFileSync(
+      path.join(__dirname, "..", "results", `partial-${hre.network.name}.json`),
+      JSON.stringify({ gas, load }, null, 2)
+    );
   }
   console.log("\nPerformance results (Table 4.7)");
   console.table(
