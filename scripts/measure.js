@@ -121,6 +121,24 @@ async function runLoad(n) {
 
 async function main() {
   console.log("Network:", hre.network.name);
+
+  // Retry when the connection to the node drops (long runs on a shared machine).
+  const provider = hre.network.provider;
+  const originalRequest = provider.request.bind(provider);
+  provider.request = async (args) => {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await originalRequest(args);
+      } catch (e) {
+        const text = String(e && e.message) + String(e && e.cause);
+        if (attempt < 5 && /fetch failed|socket|ECONNRESET|UND_ERR|other side closed/i.test(text)) {
+          await sleep(2000);
+          continue;
+        }
+        throw e;
+      }
+    }
+  };
   const gas = await gasOnce();
   console.log("\nGas used by contract function (Table 4.8)");
   console.table(gas);
