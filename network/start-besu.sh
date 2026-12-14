@@ -47,6 +47,7 @@ for keydir in "$WORK"/files/keys/*/; do
     --rpc-http-enabled --rpc-http-host=0.0.0.0 \
     --rpc-http-api=ETH,NET,WEB3,QBFT \
     --host-allowlist="*" --rpc-http-cors-origins="all" \
+    --rpc-http-max-active-connections=1000 \
     --min-gas-price=0 "${boot[@]}"
 done
 
